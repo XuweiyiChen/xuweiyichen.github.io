@@ -18,7 +18,7 @@ github_link: https://github.com/xuweiyichen
 linkedin: https://www.linkedin.com/in/chenxuweiyi/
 twitter: https://twitter.com/Chenxuweiyi
 # Set to true to show the Blog section and the Blog buttons on publications.
-show_blog: false
+show_blog: true
 
 # Images (e.g., your profile picture and your website's favicon) 
 # "favicon" and "favicon_dark" are used for the light and dark modes, respectively. 
