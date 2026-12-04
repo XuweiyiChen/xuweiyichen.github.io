@@ -10,13 +10,11 @@ Before joining UVA, I have completed master of Computer Science and Engineering 
 
 ## Research Interests
 
-Much of what we know about the physical world is never written down. We learn it by watching things move, seeing how they fit together, and discovering what happens when we act on them. I want to build machines that learn this way: through observation and interaction, with language as a guide and the world as a test.
+Much of what we know about the physical world is never written down. We learn it by watching things move and seeing what happens when we act. I want to build machines that learn this way, with *language as a guide and the world as a test*.
 
-My research focuses on visual perception and grounded reasoning: recovering 3D structure and motion from video, and connecting language to visual evidence so that a model's conclusions can be checked against what it observes. I believe in scale: these models should learn from the world itself, with as little human labelling as possible.
+My research focuses on **visual perception and grounded reasoning**: recovering 3D structure and motion from video, and tying language to visual evidence so models can verify what they observe and learn at scale with minimal human labeling. I am now extending this toward **embodied action** on real robots that act alongside people and learn from the consequences, and toward **scientific understanding**, turning learned patterns into explicit, testable physical models.
 
-I am now extending this work toward action and scientific understanding. On real robots, this means using what they perceive to act alongside people and learn from the consequences. For science, it means turning learned patterns into explicit physical models that make testable predictions.
-
-My long-term goal is to build machines that use observations to form hypotheses, use actions to test them, and revise their understanding when the world surprises them. I want these machines to help us discover things we do not yet know.
+Ultimately, I want to build machines that *know when to trust a strong belief, when to test a hypothesis through action, and when to revise their understanding when the world surprises them*, helping us discover things we do not yet know.
 
 ## Internships
 
