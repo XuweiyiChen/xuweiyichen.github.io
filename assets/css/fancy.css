@@ -96,3 +96,14 @@ section h2#publications, section h2#blog { margin-bottom: 22px !important; }
 @media (prefers-color-scheme: dark) {
   .publications ol.bibliography li .links a.btn[href]:hover { background: #3eb7f0; color: #20212b !important; }
 }
+
+/* Blog cards: a taller cover drawn from the post itself, the date above a larger title */
+.publications ol.bibliography li.blog-post .abbr { height: auto; margin-bottom: 0; }
+.publications ol.bibliography li.blog-post .teaser {
+  width: 100%; max-width: 270px; height: auto; aspect-ratio: 900 / 911; background: #ece7dd;
+}
+.publications ol.bibliography li.blog-post .periodical {
+  font: 600 12px/1.6 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.6;
+}
+.publications ol.bibliography li.blog-post .title { font-size: 1.28em; line-height: 1.25; margin: 2px 0 4px; }
+.publications ol.bibliography li.blog-post .links { margin-top: 10px; }

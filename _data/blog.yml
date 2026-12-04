@@ -1,8 +1,8 @@
 # Blog posts shown in the Blog section of the homepage (_includes/blog.md), newest first.
 posts:
   - title: "Correspondence Needs Reasoning"
-    subtitle: "Why tracking a point takes more than semantics or geometry"
+    subtitle: "Why tracking a point takes more than a tracker or a VLM"
     date: "Nov. 2026"
     link: ./blog/agentap/
-    image: ./assets/img/teaser_agentap.jpg
-    badge: Essay
+    image: ./assets/img/blog_agentap_cover.jpg
+    badge: Blog

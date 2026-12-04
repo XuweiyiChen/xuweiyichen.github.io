@@ -5,7 +5,7 @@
 
 {% for post in site.data.blog.posts %}
 
-<li>
+<li class="blog-post">
 <div class="pub-row">
   <div class="col-sm-3 abbr" style="position: relative;padding-right: 15px;padding-left: 15px;">
     {% if post.image %}
@@ -16,11 +16,11 @@
     {% endif %}
   </div>
   <div class="col-sm-9" style="position: relative;padding-right: 15px;padding-left: 20px;">
+      <div class="periodical">{{ post.date }}</div>
       <div class="title"><a href="{{ post.link }}">{{ post.title }}</a></div>
       <div class="author">{{ post.subtitle }}</div>
-      <div class="periodical"><em>{{ post.date }}</em></div>
       <div class="links">
-        <a href="{{ post.link }}" class="btn btn-sm z-depth-0" role="button" style="font-size:12px;">Read</a>
+        <a href="{{ post.link }}" class="btn btn-sm z-depth-0" role="button" style="font-size:12px;">Read the blog →</a>
       </div>
   </div>
 </div>
