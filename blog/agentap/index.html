@@ -45,6 +45,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opa
   border-radius:999px;background:color-mix(in srgb,var(--paper) 86%,transparent);font:600 19px/1 var(--hand-en);color:var(--soft)}
 .langfix{transition:transform .35s cubic-bezier(.16,1,.3,1)}
 .langfix.away{transform:translateY(-160%)}
+.langfix[hidden]{display:none}
 .langfix button{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
 .langfix button.lb-zh{font-family:var(--hand-zh);font-weight:400}
 .langfix button:hover{color:var(--ink)}
@@ -1709,12 +1710,16 @@ $("#copy").addEventListener("click", e => {
 });
 window.__setT = t => { tNow = t; frame(t); };
 
+// Chinese is switched off for now (owner, 2026-12-04): every visitor gets English and no language toggle.
+// ?lang=zh still shows the Chinese text, for our own review. Set ZH_ON = true to bring the toggle back.
+const ZH_ON = false;
 let initial = "";
-try { initial = localStorage.getItem("agentap-lang") || ""; } catch (e) {}
+if (ZH_ON) { try { initial = localStorage.getItem("agentap-lang") || ""; } catch (e) {} }
 if (params.get("lang")) initial = params.get("lang");
-if (location.hash === "#zh" || location.hash === "#en") initial = location.hash.slice(1);
-if (!initial) initial = /^zh/i.test(navigator.language || "") ? "zh" : "en";
-setLang(initial);
+if (ZH_ON && (location.hash === "#zh" || location.hash === "#en")) initial = location.hash.slice(1);
+if (ZH_ON && !initial) initial = /^zh/i.test(navigator.language || "") ? "zh" : "en";
+setLang(initial || "en");
+if (!ZH_ON) langfix.hidden = true;
 (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => {
   layout(); start = performance.now(); requestAnimationFrame(tick);
 });
