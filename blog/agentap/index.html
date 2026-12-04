@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Correspondence Needs Reasoning | Xuweiyi Chen</title>
-<meta name="description" content="Why tracking a point takes more than semantics or geometry.">
+<meta name="description" content="Why tracking a point takes more than a tracker or a VLM.">
 <meta property="og:title" content="Correspondence Needs Reasoning">
-<meta property="og:description" content="Why tracking a point takes more than semantics or geometry.">
+<meta property="og:description" content="Why tracking a point takes more than a tracker or a VLM.">
 <meta property="og:image" content="https://xuweiyichen.github.io/blog/agentap/img/teaser.jpg">
 <link rel="icon" media="(prefers-color-scheme:light)" href="../../assets/img/favicon.png" type="image/png">
 <link rel="icon" media="(prefers-color-scheme:dark)" href="../../assets/img/favicon-dark.png" type="image/png">
@@ -144,6 +144,7 @@ figure.wide{--fw:min(94vw,1010px);position:relative;width:var(--fw);left:50%;mar
 .photo.r{transform:rotate(.4deg)}
 .photo::before{content:"";position:absolute;top:-13px;left:50%;width:118px;height:27px;margin-left:-59px;background:var(--tape);transform:rotate(-2.4deg);z-index:1}
 .photo img{display:block;width:100%;height:auto;mix-blend-mode:multiply}
+.photo video{display:block;width:100%;height:auto}
 figcaption{margin-top:16px;font:400 .86em/1.6 var(--en);color:var(--soft)}
 html[lang="zh"] figcaption{font:400 .86em/1.75 var(--zh)}
 .reveal{opacity:0;transform:translateY(34px)}
@@ -358,8 +359,8 @@ footer a{color:var(--soft)} footer a:hover{color:var(--ink)}
 
 <nav class="toc" aria-label="Sections"><i class="pt"></i>
   <a href="#intro"><span class="bar"><i></i></span><span class="n">00</span><span class="t"><span class="en">The question</span><span class="zh">问题</span></span></a>
-  <a href="#not-semantics"><span class="bar"><i></i></span><span class="n">01</span><span class="t"><span class="en">Why Semantics Is Not Enough</span><span class="zh">为什么光有语义不够</span></span></a>
-  <a href="#not-geometry"><span class="bar"><i></i></span><span class="n">02</span><span class="t"><span class="en">Why Geometry Is Not Enough</span><span class="zh">为什么光有几何不够</span></span></a>
+  <a href="#specialists"><span class="bar"><i></i></span><span class="n">01</span><span class="t"><span class="en">Why Specialists Are Not Enough</span><span class="zh">为什么只靠专用模型不够</span></span></a>
+  <a href="#vlms"><span class="bar"><i></i></span><span class="n">02</span><span class="t"><span class="en">Why VLMs Are Not Enough</span><span class="zh">为什么只靠 VLM 不够</span></span></a>
   <a href="#reasoning"><span class="bar"><i></i></span><span class="n">03</span><span class="t"><span class="en">Why Reasoning</span><span class="zh">为什么需要推理</span></span></a>
   <a href="#agentap"><span class="bar"><i></i></span><span class="n">04</span><span class="t">AgenTAP</span></a>
   <a href="#results"><span class="bar"><i></i></span><span class="n">05</span><span class="t"><span class="en">Results</span><span class="zh">结果</span></span></a>
@@ -383,7 +384,7 @@ footer a{color:var(--soft)} footer a:hover{color:var(--ink)}
   <div class="kin" id="title">
     <p class="kicker"><span class="en">Essay · November 2026</span><span class="zh">随笔 · 2026 年 11 月</span></p>
     <h1></h1>
-    <p class="sub"><span class="en">Why tracking a point takes more than semantics or geometry</span><span class="zh">为什么追踪一个点，光靠语义或几何都不够</span></p>
+    <p class="sub"><span class="en">Why tracking a point takes more than a tracker or a VLM</span><span class="zh">为什么追踪一个点，单靠 tracker 或 VLM 都不够</span></p>
     <p class="by"><a href="../../">Xuweiyi Chen</a> <span class="aff">UVA</span> &nbsp;·&nbsp; <a href="https://linzhanmou.com/">Linzhan Mou</a> <span class="aff">Princeton</span> &nbsp;·&nbsp; Di Liu <span class="aff">Meta</span> &nbsp;·&nbsp; <a href="https://sihanxu.me/">Sihan Xu</a> <span class="aff">UMich</span></p>
     <div class="legend"><div class="slot"></div><div class="slot"></div><div class="slot"></div></div>
   </div>
@@ -397,52 +398,29 @@ footer a{color:var(--soft)} footer a:hover{color:var(--ink)}
 
 <main class="essay" id="essay">
   <div id="intro"></div>
-  <p class="lede en">For twenty years, finding the same point in two images has been the job of specialist models: first hand-designed features, then learned matchers and point trackers. On our benchmark, GPT-6 Astra, a general vision-language model (VLM) with no training for this task, now beats every specialist we tested on the same input. It does so once it can look closer and check its own answer.</p>
-  <p class="lede zh">过去二十年，在两张图里找到同一个点，一直是专用模型的活：先是人工设计的特征，后来是学出来的匹配器和点追踪器。在我们的基准上，没有为这个任务训练过的通用视觉语言模型（VLM）GPT-6 Astra，在输入相同的条件下超过了我们测试的所有专用模型。前提是让它能凑近看，能核对自己的答案。</p>
-  <p class="en">That is one model on one benchmark. We think more will follow, and this post explains why.</p>
-  <p class="zh">这只是一个模型、一个基准。但我们认为后面还会有更多，这篇文章想讲清楚为什么。</p>
-  <p class="en">The task is called point correspondence: given a point in one frame, find the same physical point in another frame. It sounds small, but a lot depends on it. Grasping an object, building a 4D model of a scene, and learning from videos of people’s hands all need the exact point. A few pixels off can mean a different part of the object.</p>
-  <p class="zh">这个任务叫点对应（point correspondence）：给定一帧里的一个点，在另一帧里找到物体表面上的同一个点。听上去是件小事，可很多事情都靠它。抓取一个物体，重建一个场景的 4D 模型，从人手操作的视频里学习，都要用到那个精确的点。差几个像素，可能就落到了物体的另一个部位上。</p>
-  <p class="en">It is also a good test of whether a model really sees. Knowing that something is a mug is not enough. The model has to find the exact same spot on the mug.</p>
-  <p class="zh">这也是检验模型是不是真的“看懂了”的好办法。知道这是一个杯子还不够，模型得在杯子上找到完全相同的那个位置。</p>
-  <p class="en">Here is the example we use throughout. A mug has painted stripes, a small chip in its rim, and a star painted just under the chip. Mark the chip. Someone moves the mug behind a laptop and, while it is hidden, turns it. Then the laptop is taken away. Where is the chip now? Can you even see it? The answer has two parts: a pixel location, and whether the point is visible.</p>
-  <p class="zh">下面这个例子会贯穿全文。一个杯子，杯身画着条纹，杯口有一个小缺口，缺口正下方画着一颗小星星。在缺口上做个标记。有人把杯子挪到笔记本电脑后面，趁它被挡住，把它转了个方向。然后电脑被拿开。缺口现在在哪？还看得见吗？答案有两部分：一个像素位置，以及这个点是否可见。</p>
-  <p class="en">There are two common ways to answer. One uses semantics: what the object is and which part you are looking at. The other uses geometry and appearance: which pixels look alike and how surfaces move. We argue that neither is enough alone, and that it takes reasoning to combine them.</p>
-  <p class="zh">常见的回答思路有两种。一种靠语义：物体是什么，你看的是哪个部位。另一种靠几何和外观：哪些像素长得像，表面怎么运动。我们想说的是，两者单独用都不够，要靠推理把它们结合起来。</p>
+  <p class="lede en">For about twenty years, finding the same point in two images has been a job for specialist models, first hand-designed features<sup class="cite"><a href="#ref-1">1</a></sup> and later learned matchers and point trackers. On our benchmark, a general vision-language model (VLM), GPT-6 Astra, now beats every specialist we tested on the same input, without any training for the task. What it needs is the ability to look closer and to check its own answer.</p>
+  <p class="lede zh">过去二十年左右，在两张图里找同一个点一直是专用模型的事：最早是手工设计的特征<sup class="cite"><a href="#ref-1">1</a></sup>，后来是学习出来的 matcher 和 point tracker。在我们的 benchmark 上，没有为这个任务做过任何训练的通用视觉语言模型（VLM）GPT-6 Astra，在相同输入下已经超过了我们测试的所有专用模型。条件是让它能放大细看，并且能检查自己的答案。</p>
+  <p class="en">That is one model on one benchmark, but we do not think it will be the last. This post explains why.</p>
+  <p class="zh">这只是一个模型在一个 benchmark 上的结果，但我们觉得它不会是最后一个。这篇文章想说清楚原因。</p>
+  <p class="en">The task is point correspondence. Given a point in one frame, find the same physical point in another frame. A lot rests on it. Grasping an object, reconstructing a scene in 4D, and learning manipulation from videos of human hands all need the exact point, and a few pixels can put you on a different part of the object.</p>
+  <p class="zh">这个任务叫 point correspondence：给定一帧中的一个点，在另一帧里找到物体表面上同一个物理点。很多事情都建立在它上面。抓取物体、做场景的 4D 重建、从人手操作的视频里学习，都需要精确的点，偏几个像素就可能落到物体的另一个部位。</p>
+  <p class="en">It is also a good test of whether a model actually sees. Recognizing a mug is not enough. The model has to find the same spot on that mug.</p>
+  <p class="zh">它也很适合用来检验一个模型是不是真的“看见”了。认出这是一个杯子还不够，模型得在杯子上找到同一个位置。</p>
+  <p class="en">We will use one example throughout. A mug has painted stripes, a small chip in the rim, and a star painted just below the chip. You mark the chip. Someone slides the mug behind a laptop and turns it while it is out of sight, then takes the laptop away. Where is the chip now, and can you still see it? Getting this right takes two things. One is identity: knowing which spot in the new frame is the same chip, and whether it is still in view. The other is precision: putting the answer on the exact pixel.</p>
+  <p class="zh">全文都用同一个例子。一个杯子，杯身画着条纹，杯口有个小缺口，缺口正下方画了一颗星星。你在缺口上做个标记。有人把杯子推到笔记本电脑后面，趁看不见的时候把它转了个角度，然后把电脑拿开。缺口现在在哪？还看得见吗？要答对，得做好两件事。一是认对：新画面里哪个位置是同一个缺口，它还在不在视野里。二是定准：把答案落到准确的像素上。</p>
+  <p class="en">There are two kinds of models you could ask. Specialist models, meaning matchers and point trackers, are trained on large amounts of data for exactly this task. General VLMs have never been trained for it, but they know a lot about objects, their parts and how things move. As we will see, the specialists are precise but can lose track of which point is which. VLMs can often tell which point it is but cannot place it precisely. Getting both takes reasoning.</p>
+  <p class="zh">能拿来回答这个问题的模型有两类。一类是专用模型，也就是 matcher 和 point tracker，用大量数据专门为这个任务训练过。另一类是通用的 VLM，从没为这个任务训练过，但对物体、部位以及东西怎么运动知道得很多。下面会看到，专用模型定得准，却可能认错点。VLM 往往能认对，却定不准。两样都要做到，就需要推理。</p>
 
-  <p class="bet en"><span class="tag">the bet</span><span class="mark">Point correspondence is not only a semantic problem or only a geometric one.</span> Solving it takes reasoning that uses both.</p>
-  <p class="bet zh"><span class="tag">我们的判断</span><span class="mark">点对应不只是语义问题，也不只是几何问题。</span>要解决它，需要把两者结合起来的推理。</p>
+  <p class="bet en"><span class="tag">the bet</span><span class="mark">Finding a point means getting both its identity and its exact pixel.</span> Specialists are good at the second, VLMs help with the first, and reasoning lets one model do both.</p>
+  <p class="bet zh"><span class="tag">我们的判断</span><span class="mark">找一个点，既要认对，也要定准。</span>专用模型擅长定准，VLM 能帮忙认对，推理让一个模型两件都做到。</p>
 
-  <h2 id="not-semantics"><span class="num">01</span><span class="en">Why Semantics Is Not Enough</span><span class="zh">为什么光有语义不够</span></h2>
-  <p class="en">VLMs are very good at semantics. They can name objects, describe their parts, and tell you where things are in an image. So it is natural to ask whether they can also follow a point.</p>
-  <p class="zh">VLM 很擅长语义。它们能叫出物体的名字，描述物体的各个部位，也能告诉你东西在图里的什么地方。所以很自然会想问：它们能不能也跟住一个点？</p>
-  <p class="en">The trouble is that semantics answers a different question. It tells you what something is. Correspondence asks which exact point it is. For our mug, semantics says “on the rim, near the star.” That is an area. The chip is one small spot inside it.</p>
-  <p class="zh">麻烦在于，语义回答的是另一个问题。它告诉你这是什么，而点对应问的是：究竟是哪一个点。对我们的杯子，语义会说“在杯口上，靠近星星”。这是一片区域，缺口只是其中很小的一处。</p>
-  <figure class="scene wide" id="scene01">
-    <div class="stage">
-      <svg viewBox="0 0 900 440" aria-hidden="true"><defs></defs></svg>
-      <div class="scap"></div>
-      <div class="snote" data-k="says"></div><div class="snote" data-k="n1"></div><div class="snote" data-k="n2"></div>
-      <button class="sreplay" type="button"><span class="en">replay</span><span class="zh">再看一遍</span></button>
-    </div>
-    <figcaption class="en">Asked in words, a VLM describes an area. Asked for a point, it lands inside that area, a few pixels from the chip.</figcaption>
-    <figcaption class="zh">用语言问，VLM 描述的是一片区域。让它给出一个点，它会落在这片区域里，离缺口差几个像素。</figcaption>
-  </figure>
-  <p class="en">We see this when we ask VLMs directly. Given only the two images, GPT-6 Astra puts 87.1% of visible points within 16 pixels of the correct location, but only 23.8% within one pixel. It finds the right area and misses the exact spot.</p>
-  <p class="zh">直接问 VLM 就能看到这一点。只给两张图时，GPT-6 Astra 能把 87.1% 的可见点放在离正确位置 16 像素以内，但 1 像素以内的只有 23.8%。它找得到大致区域，却找不准那个位置。</p>
-  <p class="en">Part of the reason is how it looks at images. It sees each image once, as a whole, and cannot zoom in on the spot it has in mind. Some of its other mistakes land on the same part of a similar-looking object, a known kind of VLM hallucination<sup class="cite"><a href="#ref-1">1</a></sup>.</p>
-  <p class="zh">部分原因在于它看图的方式。每张图它只看一眼，而且是整张一起看，没法放大心里想的那个位置。它的另一些错误，是把点放到另一个长得很像的物体的同一部位上，这是 VLM 一种已知的幻觉<sup class="cite"><a href="#ref-1">1</a></sup>。</p>
-  <figure>
-    <div class="prec" id="prec" role="img" aria-label="Share of visible points GPT-6 Astra places within 1, 2, 4, 8 and 16 pixels: direct prediction 23.8, 42.1, 64.3, 79.5, 87.1 percent, AgenTAP 40.2, 60.9, 78.2, 86.6, 91.0 percent"></div>
-    <figcaption class="en">How often GPT-6 Astra puts a visible point within a given distance of the true location on TrackingBench. Answering directly, it gets 87.1% within 16 pixels but only 23.8% within one pixel. AgenTAP, described below, helps most at one and two pixels.</figcaption>
-    <figcaption class="zh">在 TrackingBench 上，GPT-6 Astra 把可见点放在离真实位置一定距离以内的比例。直接回答时，16 像素以内有 87.1%，1 像素以内只有 23.8%。下文介绍的 AgenTAP 在 1 像素和 2 像素处帮助最大。</figcaption>
-  </figure>
-
-  <h2 id="not-geometry"><span class="num">02</span><span class="en">Why Geometry Is Not Enough</span><span class="zh">为什么光有几何不够</span></h2>
-  <p class="en">The other approach ignores what things are. Image matchers<sup class="cite"><a href="#ref-2">2</a>,<a href="#ref-3">3</a></sup> look for pixels that look alike in two views. Point trackers<sup class="cite"><a href="#ref-4">4</a>,<a href="#ref-5">5</a></sup> follow a surface from frame to frame using local appearance and smooth motion. When the surface stays in view and looks about the same, these methods are fast and accurate.</p>
-  <p class="zh">另一种思路不管东西是什么。图像匹配方法<sup class="cite"><a href="#ref-2">2</a>,<a href="#ref-3">3</a></sup>在两个视角里找长得像的像素。点追踪器<sup class="cite"><a href="#ref-4">4</a>,<a href="#ref-5">5</a></sup>靠局部外观和平滑的运动，一帧一帧地跟住表面。只要表面一直在画面里、样子变化不大，这些方法又快又准。</p>
-  <p class="en">They break when something changes while it is out of sight. If the mug is hidden for a moment and nobody touches it, a tracker can pick the point up again where it left it. If someone moves the mug while it is hidden, there was no motion to watch. The tracker has no memory of what it was tracking, and the stripes all look alike, so “looks alike” is no help either.</p>
-  <p class="zh">可一旦东西在视线之外发生了变化，它们就不行了。杯子被挡住一会儿，没人碰它，追踪器还能在原来的地方把点接上。可如果有人在它被挡住时挪动了它，就没有运动可以看了。追踪器不记得自己在跟什么，条纹又一条条长得都一样，“长得像”也帮不上忙。</p>
+  <h2 id="specialists"><span class="num">01</span><span class="en">Why Specialists Are Not Enough</span><span class="zh">为什么只靠专用模型不够</span></h2>
+  <p class="en">Image matchers<sup class="cite"><a href="#ref-2">2</a></sup> and point trackers<sup class="cite"><a href="#ref-3">3</a>,<a href="#ref-4">4</a></sup> are trained on large amounts of data to do exactly this. Their features capture a lot about what surfaces look like, and some of what things are. RoMa v2, for example, builds on features from a large self-supervised image model. As long as the surface stays in view and does not change much, these models are fast and precise.</p>
+  <p class="zh">Image matcher<sup class="cite"><a href="#ref-2">2</a></sup> 和 point tracker<sup class="cite"><a href="#ref-3">3</a>,<a href="#ref-4">4</a></sup> 就是用大量数据专门为这个任务训练的。它们学到的特征不只描述表面长什么样，也包含一部分关于物体是什么的信息。比如 RoMa v2 就建立在一个大型自监督图像模型的特征之上。只要表面一直在画面里、外观变化不大，这些模型又快又准。</p>
+  <p class="en">So it would be wrong to say they ignore what things are. What limits them is how they decide. They give their answer in one forward pass, based on local appearance and, for trackers, on the surface moving smoothly from frame to frame. They cannot stop to work out what happened in between, and they cannot go back and check their answer.</p>
+  <p class="zh">所以说它们不管东西是什么，并不准确。真正限制它们的，是做决定的方式。这些模型前向算一遍就给出答案，依据是局部外观，tracker 还会依据表面在帧与帧之间的平滑运动。它们没法停下来想一想中间发生了什么，也没法回头检查自己的答案。</p>
+  <p class="en">That works until the cues break. If the mug is hidden for a moment and nobody touches it, a tracker can pick the point up where it left off. If someone moves the mug while it is hidden, there is no motion to follow, and since the stripes all look alike, appearance cannot settle it either.</p>
+  <p class="zh">线索一断，问题就来了。杯子被挡住一会儿，没人碰它，tracker 还能在原处把点接上。如果有人趁它被挡住时挪动了它，就没有任何运动可以跟，条纹又都长得一样，靠外观也分不出来。</p>
   <figure class="scene wide" id="scene02">
     <div class="stage">
       <svg viewBox="0 0 900 440" aria-hidden="true"><defs><filter id="sb02" x="-60%" y="-20%" width="220%" height="140%"><feGaussianBlur stdDeviation="0 0"/></filter></defs></svg>
@@ -450,13 +428,18 @@ footer a{color:var(--soft)} footer a:hover{color:var(--ink)}
       <div class="snote" data-k="trk"></div><div class="snote" data-k="a"></div><div class="snote" data-k="b"></div><div class="snote" data-k="c"></div><div class="snote big" data-k="q"></div>
       <button class="sreplay" type="button"><span class="en">replay</span><span class="zh">再看一遍</span></button>
     </div>
-    <figcaption class="en">A tracker follows a point as long as it can watch it move. If the mug is hidden and left alone, the point is still right when it comes back. If the mug is moved while hidden, the tracker keeps pointing at the old place.</figcaption>
-    <figcaption class="zh">只要能看着点运动，追踪器就能跟住它。杯子被挡住但没人动它，再露出来时点还是对的。杯子在被挡住时被挪动了，追踪器就还指着原来的地方。</figcaption>
+    <figcaption class="en">A tracker can follow a point as long as it can see it move. If the mug is hidden and left alone, the point is still correct when it reappears. If the mug is moved while hidden, the tracker keeps pointing at the old position.</figcaption>
+    <figcaption class="zh">只要能看到点的运动，tracker 就能跟住它。杯子被挡住但没被动过，重新出现时点仍然是对的。杯子在被挡住时被挪动了，tracker 就还停在原来的位置。</figcaption>
   </figure>
-  <p class="en">Geometry has one more problem. To carry a point from one view to another, you pick nearby landmarks and assume they move together with the point. That only works if the landmarks are on the same surface. The star is on the mug. The sticker on the laptop is not. Telling those apart is a question about objects and parts, so it needs semantics.</p>
-  <p class="zh">几何还有一个问题。要把一个点从一个视角带到另一个视角，你会挑附近的参照点，假设它们和这个点一起运动。这只在参照点和它位于同一个表面上时才成立。星星在杯子上，电脑上的贴纸不在。分清这两者，是关于物体和部位的问题，所以需要语义。</p>
-  <p class="en">The same thing happens in real video. In our experiments, trackers often mark a point that has come back as invisible, so the track is never reconnected. On points that come back in real recordings, the best specialist reaches 79.3 APD when the point is on something that stayed put, and 23.6 when it is on something that moved. AgenTAP with GPT-6 Astra reaches 84.7 and 73.6. Here are two of those recordings.</p>
-  <p class="zh">真实视频里也是这样。在我们的实验里，追踪器经常把重新出现的点标成不可见，轨迹就再也接不上。在真实录像里重新出现的点上，点在没动过的东西上时，最好的专用模型能到 79.3 APD。点在被挪动过的东西上时，只有 23.6。使用 GPT-6 Astra 的 AgenTAP 分别是 84.7 和 73.6。下面是其中两段录像。</p>
+  <p class="en">The same thing happens on an actual video. A rendered Earth makes one full turn, and we track four points on the Americas. When the points rotate to the far side, AllTracker still predicts them as visible and leaves them stuck on the edge of the globe. By the time the continent comes back, it has lost them. AgenTAP marks the points as occluded while they are hidden, then finds them again as the continent rotates back into view, starting with the ones on the night side.</p>
+  <p class="zh">换成一段实际的视频，问题是一样的。视频里一个渲染的地球转了一整圈，我们追踪美洲上的四个点。点转到背面以后，AllTracker 仍然把它们预测为 visible，停在地球边缘不动。等大陆转回来，这几个点已经跟丢了。AgenTAP 在点被挡住时把它们标成 occluded，大陆重新转进视野后再把它们找回来，最先找回的是夜晚那一侧的点。</p>
+  <figure class="wide reveal">
+    <div class="photo r"><video src="img/earth.mp4" poster="img/earth_poster.jpg" width="1600" height="476" autoplay muted loop playsinline preload="metadata" aria-label="A rendered Earth makes one full turn. Left, the four query points on the first frame. Middle, AllTracker leaves the points on the edge while they are hidden and then loses them. Right, AgenTAP marks them hidden and finds them again."></video></div>
+    <figcaption class="en">One full turn of a rendered Earth. Left: the four query points in the first frame. Middle: AllTracker. Right: AgenTAP. Video from Mixkit, free license.</figcaption>
+    <figcaption class="zh">渲染地球自转一整圈。左：第一帧上的四个 query point。中：AllTracker。右：AgenTAP。视频来自 Mixkit（免费授权）。</figcaption>
+  </figure>
+  <p class="en">Real recordings show the same pattern at scale. In our experiments, trackers often label a returning point as invisible, so its track is never reconnected. On points that return in real recordings, the best specialist reaches 79.3 APD when the point lies on something that stayed put, and 23.6 when it lies on something that was moved. AgenTAP with GPT-6 Astra reaches 84.7 and 73.6. Two of these recordings are shown below.</p>
+  <p class="zh">在真实录像里，这种情况大量出现。我们的实验里，tracker 经常把重新出现的点判成 invisible，轨迹就再也接不上。在真实录像中重新出现的点上，如果点在没被动过的东西上，最好的专用模型能到 79.3 APD。如果点在被挪动过的东西上，只有 23.6。使用 GPT-6 Astra 的 AgenTAP 分别是 84.7 和 73.6。下面是其中两段录像。</p>
   <figure class="wide reveal">
     <a class="photo" href="img/fig_reconnection.webp"><img src="img/fig_reconnection.webp" width="2000" height="975" loading="lazy" alt="Two egocentric recordings in which a box and a person leave the view and come back, with AgenTAP and AllTracker predictions after the return"></a>
     <div class="tally count" id="tally">
@@ -464,13 +447,38 @@ footer a{color:var(--soft)} footer a:hover{color:var(--ink)}
       <div class="agent"><span class="who">AgenTAP</span><span class="n"><b data-to="10">10</b>/10<i><span class="en">and</span><span class="zh">和</span></i><b data-to="9">9</b>/10</span></div>
       <span class="sub"><span class="en">points found after they come back</span><span class="zh">重新出现后找回的点</span></span>
     </div>
-    <figcaption class="en">Two recordings from a head-mounted camera. An object or a person leaves the view and comes back 76.4 and 25.3 seconds later. Colors mark the ten points being tracked.</figcaption>
-    <figcaption class="zh">两段头戴相机录制的视频。一个物体和一个人离开画面，分别在 76.4 秒和 25.3 秒后回来。颜色标出了被追踪的十个点。</figcaption>
+    <figcaption class="en">Two recordings from a head-mounted camera. An object in one and a person in the other leave the view and return 76.4 and 25.3 seconds later. Colors mark the ten tracked points.</figcaption>
+    <figcaption class="zh">两段头戴相机录像。一段里是物体，另一段里是人，分别离开画面 76.4 秒和 25.3 秒后回来。颜色对应被追踪的十个点。</figcaption>
+  </figure>
+
+  <h2 id="vlms"><span class="num">02</span><span class="en">Why VLMs Are Not Enough</span><span class="zh">为什么只靠 VLM 不够</span></h2>
+  <p class="en">What the specialists are missing is an understanding of what happened. The globe turned, so the points are on the far side. The mug was turned, so the chip went wherever the star went. VLMs are good at exactly this. They name objects, tell their parts apart, and can describe how a scene has changed. So it is natural to ask whether they can follow a point.</p>
+  <p class="zh">专用模型缺的，是对中间发生了什么的理解。地球转过去了，所以点在背面。杯子被转过，所以星星转到哪，缺口就跟到哪。这正是 VLM 擅长的。它能叫出物体名称，分清各个部位，也能说出场景发生了什么变化。所以很自然会想：它能不能直接跟住一个点？</p>
+  <p class="en">The catch is that knowing which point it is does not put it on the right pixel. For the mug, a VLM can say “on the rim, near the star.” That describes an area, and the chip is one small spot inside it.</p>
+  <p class="zh">问题在于，认对了是哪个点，不等于能把它定到准确的像素上。对这个杯子，VLM 能说出“在杯口上，靠近星星”。这描述的是一片区域，而缺口只是其中很小的一处。</p>
+  <figure class="scene wide" id="scene01">
+    <div class="stage">
+      <svg viewBox="0 0 900 440" aria-hidden="true"><defs></defs></svg>
+      <div class="scap"></div>
+      <div class="snote" data-k="says"></div><div class="snote" data-k="n1"></div><div class="snote" data-k="n2"></div>
+      <button class="sreplay" type="button"><span class="en">replay</span><span class="zh">再看一遍</span></button>
+    </div>
+    <figcaption class="en">Asked in words, a VLM describes an area. Asked for a point, it lands somewhere in that area, a few pixels from the chip.</figcaption>
+    <figcaption class="zh">用文字问，VLM 描述的是一片区域。让它给一个点，它会落在这片区域里，离缺口还差几个像素。</figcaption>
+  </figure>
+  <p class="en">This is exactly what we see when we query VLMs directly. Given only the two images, GPT-6 Astra places 87.1% of visible points within 16 pixels of the correct location, but only 23.8% within one pixel. It gets the area right and misses the spot.</p>
+  <p class="zh">直接问 VLM，看到的正是这种情况。只给两张图时，GPT-6 Astra 能把 87.1% 的可见点放在正确位置 16 像素以内，但 1 像素以内只有 23.8%。区域找对了，具体位置却没找准。</p>
+  <p class="en">Part of the reason is how the model looks at images. It sees each image once, as a whole, and cannot zoom in on the spot it has in mind. Some of its other mistakes land on the matching part of a similar-looking object, a known form of VLM hallucination<sup class="cite"><a href="#ref-5">5</a></sup>. So even its sense of which point it is needs checking.</p>
+  <p class="zh">一部分原因在于模型看图的方式。每张图它只看一次，而且是整张看，没法放大到心里想的那个位置。另一些错误则是把点放到了另一个外观相似的物体的对应部位上，这是 VLM 一种已知的 hallucination<sup class="cite"><a href="#ref-5">5</a></sup>。所以，就连它对“是哪个点”的判断也需要检查。</p>
+  <figure>
+    <div class="prec" id="prec" role="img" aria-label="Share of visible points GPT-6 Astra places within 1, 2, 4, 8 and 16 pixels: direct prediction 23.8, 42.1, 64.3, 79.5, 87.1 percent, AgenTAP 40.2, 60.9, 78.2, 86.6, 91.0 percent"></div>
+    <figcaption class="en">Share of visible points that GPT-6 Astra places within a given distance of the true location on TrackingBench. Answering directly, it reaches 87.1% within 16 pixels but only 23.8% within one pixel. AgenTAP, described below, helps most at one and two pixels.</figcaption>
+    <figcaption class="zh">在 TrackingBench 上，GPT-6 Astra 把可见点放在真实位置一定距离以内的比例。直接回答时，16 像素以内是 87.1%，1 像素以内只有 23.8%。后面介绍的 AgenTAP 在 1 像素和 2 像素上提升最大。</figcaption>
   </figure>
 
   <h2 id="reasoning"><span class="num">03</span><span class="en">Why Reasoning</span><span class="zh">为什么需要推理</span></h2>
-  <p class="en">Think about how a person finds the chip. They look for something nearby that is easy to find again, like the star. Then they guess: the chip should be right above the star, on the rim. They zoom in on that spot and compare it with the first frame. Maybe the guess is off by the width of a stripe, so they move it. If the star has turned to the far side, they decide the chip is hidden too and say it is not visible.</p>
-  <p class="zh">想想人是怎么找到那个缺口的。先找附近一个容易再认出来的东西，比如那颗星星。然后猜：缺口应该就在星星正上方的杯口上。再凑近这个位置，和第一帧比一比。也许猜偏了一条条纹的宽度，那就挪过去。如果星星已经转到了背面，就判断缺口也被挡住了，回答不可见。</p>
+  <p class="en">Consider how a person finds the chip. They look for something nearby that is easy to find again, such as the star. They guess that the chip should be right above the star, on the rim. They zoom in on that spot and compare it with the first frame. If the guess is off by one stripe, they shift it. If the star has turned to the far side, they conclude the chip is hidden as well and answer that it is not visible.</p>
+  <p class="zh">想一想人是怎么找到这个缺口的。先在附近找一个容易再认出来的东西，比如那颗星星。然后推测缺口应该在星星正上方的杯口上。放大这个位置，和第一帧对比。如果偏了一条条纹，就挪过去。如果星星已经转到了背面，就判断缺口也被挡住了，回答 not visible。</p>
   <figure class="scene wide" id="scene03">
     <div class="stage">
       <svg viewBox="0 0 900 440" aria-hidden="true"><defs></defs></svg>
@@ -478,146 +486,148 @@ footer a{color:var(--soft)} footer a:hover{color:var(--ink)}
       <div class="snote" data-k="la"></div><div class="snote" data-k="lb"></div><div class="snote big" data-k="sign"></div>
       <button class="sreplay" type="button"><span class="en">replay</span><span class="zh">再看一遍</span></button>
     </div>
-    <figcaption class="en">Find a landmark, guess from it, compare the two close-ups, and move the guess until they agree.</figcaption>
-    <figcaption class="zh">找一个参照物，从它出发猜一个位置，把两张特写放在一起比，再把猜测挪到两边一致为止。</figcaption>
+    <figcaption class="en">Find a landmark, guess from it, compare the two close-ups, and adjust the guess until they agree.</figcaption>
+    <figcaption class="zh">找一个 landmark，据此推测位置，对比两张特写，再调整推测，直到两边一致。</figcaption>
   </figure>
-  <p class="en">This is what we mean by reasoning. You decide what to look at next based on what you have seen so far, and you change your answer when the evidence does not fit. Semantics tells you where to look and which landmarks to trust. Geometry turns those landmarks into an exact location. Reasoning puts the two together and checks the result.</p>
-  <p class="zh">这就是我们说的推理：根据已经看到的东西决定下一步看哪里，证据对不上时就改答案。语义告诉你该看哪里、该信哪些参照点，几何把这些参照点变成精确的位置，推理负责把两者放在一起，并检查结果。</p>
-  <p class="en">A model that answers in one shot cannot do this. It sees two full images and cannot zoom in or test a guess. So the model needs tools to look, compare and measure, and it needs to decide for itself when to use them. That is the idea behind AgenTAP.</p>
-  <p class="zh">一次性给出答案的模型做不到这一点。它看到的是两张完整的图，没法放大，也没法验证自己的猜测。所以模型需要能看、能比、能量的工具，并且要自己决定什么时候用。这就是 AgenTAP 的想法。</p>
+  <p class="en">Look at what the landmark step needs. Measuring from the star is simple geometry, because the chip moves the same way the star does. That holds only if the landmark is on the same surface as the point. The star is on the mug, and a sticker on the laptop is not. Choosing the right landmark takes knowing what the objects are.</p>
+  <p class="zh">注意 landmark 这一步需要什么。用星星推算位置，几何上很简单，因为星星怎么动，缺口就怎么动。但前提是 landmark 和这个点在同一个表面上。星星在杯子上，电脑上的贴纸不在。要选对 landmark，就得知道这些东西分别是什么。</p>
+  <p class="en">That is what we mean by reasoning: deciding what to look at next based on what you have seen, and revising the answer when the evidence does not fit. Understanding decides where to look and which landmarks to trust. Close-ups, comparisons and measurements supply the precision. A specialist's answer, when one is available, is one more piece of evidence to check.</p>
+  <p class="zh">这就是我们说的推理：根据已经看到的内容决定下一步看哪里，证据对不上时就修改答案。理解决定该看哪里、该相信哪些 landmark，放大、对比和测量提供精度。专用模型给出的答案，也只是又一条需要检查的证据。</p>
+  <p class="en">A model that answers in one shot cannot do any of this. It sees two full images and has no way to zoom in or test a guess. It needs tools to look, compare and measure, and it needs to decide for itself when to use them. This is the idea behind AgenTAP.</p>
+  <p class="zh">一次性给出答案的模型做不到这些。它只看到两张完整的图，没办法放大，也没办法验证猜测。它需要用来查看、对比和测量的工具，并且要自己决定什么时候用。这就是 AgenTAP 的出发点。</p>
 
   <h2 id="agentap"><span class="num">04</span>AgenTAP</h2>
-  <p class="en">AgenTAP gives a VLM these tools. We do not train the model for correspondence. We use it as it is. It gets the two images, the marked point, and four kinds of tools:</p>
-  <p class="zh">AgenTAP 给 VLM 配上了这些工具。我们不为点对应训练模型，直接拿来用。模型拿到两张图、标记的点，以及四类工具：</p>
+  <p class="en">AgenTAP gives a VLM these tools. The model is used as is, with no training for correspondence. It receives the two images, the marked point, and four kinds of tools:</p>
+  <p class="zh">AgenTAP 给 VLM 提供了这些工具。模型直接拿来用，不针对 correspondence 做任何训练。它拿到两张图、标记的点，以及四类工具：</p>
   <ul class="tools">
-    <li><span><code>view</code></span><span class="en">zoom in and adjust contrast</span><span class="zh">放大，调对比度</span></li>
-    <li><span><code>check</code></span><span class="en">compare two crops side by side</span><span class="zh">把两块裁剪并排比较</span></li>
-    <li><span><code>fit</code> <code>match</code></span><span class="en">compute a location from landmarks</span><span class="zh">根据参照点算出位置</span></li>
-    <li><span><code>frame</code></span><span class="en">look at the frames in between</span><span class="zh">查看中间的帧</span></li>
+    <li><span><code>view</code></span><span class="en">zoom in and adjust contrast</span><span class="zh">放大、调整对比度</span></li>
+    <li><span><code>check</code></span><span class="en">compare two crops side by side</span><span class="zh">把两个 crop 并排对比</span></li>
+    <li><span><code>fit</code> <code>match</code></span><span class="en">compute a location from landmarks</span><span class="zh">根据 landmark 计算位置</span></li>
+    <li><span><code>frame</code></span><span class="en">look at the frames in between</span><span class="zh">查看中间帧</span></li>
   </ul>
-  <p class="en">The model gives its own answer first. Only after that can it see suggestions from existing trackers. It treats them as guesses that still need checking, and it keeps checking and adjusting until the evidence agrees.</p>
-  <p class="zh">模型先给出自己的答案，之后才能看到现有追踪器的建议。它把这些建议当作仍需验证的猜测，不断检查、调整，直到证据一致。</p>
-  <p class="en">Here are two messages from recorded sessions. In the first, the suggestion from a specialist model lands on the wrong surface. In the second, it is a few pixels off.</p>
-  <p class="zh">下面是两段会话里模型自己说的话。第一段里，专用模型的建议落在了错误的表面上。第二段里，它偏了几个像素。</p>
+  <p class="en">The model commits to its own answer first, and only then sees suggestions from existing trackers. It treats those suggestions as unverified guesses, and keeps checking and adjusting until the evidence agrees.</p>
+  <p class="zh">模型要先给出自己的答案，之后才能看到现有 tracker 的建议。它把这些建议当作还没验证过的猜测，不断检查和调整，直到证据一致。</p>
+  <p class="en">Below are two messages from recorded sessions. In the first, a specialist model's suggestion lands on the wrong surface. In the second, it is a few pixels off.</p>
+  <p class="zh">下面是两段 session 记录里模型的原话。第一段中，专用模型给出的建议落在了错误的表面上。第二段中，它偏了几个像素。</p>
   <div class="said"><span class="who">AgenTAP</span>
     <p class="type">The marked point is on the plate, just behind and to the left of the doughnut. The automatic match lands on the table, so I’m using the plate’s rim details to refine the position.</p>
-    <p class="tr zh">标记的点在盘子上，在甜甜圈左后方一点。自动匹配落在了桌面上，所以我用盘子边缘的细节来细化位置。</p>
+    <p class="tr zh">标记的点在盘子上，位于甜甜圈左后方一点。自动匹配落在了桌面上，所以我用盘子边缘的细节来细化位置。</p>
   </div>
   <div class="said"><span class="who">AgenTAP</span>
     <p class="type">The point is visible on the shorts. The nearby yellow stripe places it slightly left of the matcher’s suggestion.</p>
-    <p class="tr zh">这个点在短裤上，是可见的。旁边那条黄色条纹说明，它比匹配器给的位置稍微偏左。</p>
+    <p class="tr zh">这个点在短裤上，是 visible 的。旁边那条黄色条纹表明，它比 matcher 给出的位置稍微偏左。</p>
   </div>
   <figure class="wide reveal">
     <a class="photo r" href="img/fig_agent.webp"><img src="img/fig_agent.webp" width="2200" height="932" loading="lazy" alt="The AgenTAP procedure: initial prediction, optional expert proposals, and iterative visual verification with tools"></a>
-    <figcaption class="en">One AgenTAP session. The model makes a first guess, can look at tracker suggestions, and then uses tools to check and correct the location.</figcaption>
-    <figcaption class="zh">一次 AgenTAP 会话。模型先做出初步猜测，可以参考追踪器的建议，再用工具检查并修正位置。</figcaption>
+    <figcaption class="en">One AgenTAP session. The model makes a first guess, may consult tracker suggestions, and then uses tools to check and correct the location.</figcaption>
+    <figcaption class="zh">一次 AgenTAP session。模型先给出初步猜测，可以参考 tracker 的建议，再用工具检查并修正位置。</figcaption>
   </figure>
 
   <h2 id="results"><span class="num">05</span><span class="en">Results</span><span class="zh">结果</span></h2>
-  <p class="en">We tested this on TrackingBench. With GPT-6 Astra, AgenTAP beats every specialist model we tested when both get the same input, whether that is two frames or the whole video.</p>
-  <p class="zh">我们在 TrackingBench 上做了测试。用 GPT-6 Astra 时，只要输入相同，不论是两帧还是整段视频，AgenTAP 都超过了我们测试的所有专用模型。</p>
+  <p class="en">We evaluate on TrackingBench. With GPT-6 Astra, AgenTAP outperforms every specialist model we tested under the same input, whether that is two frames or the full video.</p>
+  <p class="zh">我们在 TrackingBench 上做了评测。使用 GPT-6 Astra 时，在相同输入下，无论是两帧还是整段视频，AgenTAP 都超过了我们测试的所有专用模型。</p>
   <div class="strip count">
-    <div><b data-to="2000">2,000</b><span><span class="en">queries</span><span class="zh">个查询</span></span></div>
+    <div><b data-to="2000">2,000</b><span><span class="en">queries</span><span class="zh">个 query</span></span></div>
     <div><b data-to="272">272</b><span><span class="en">real videos</span><span class="zh">段真实视频</span></span></div>
     <div><b data-to="6">6</b><span><span class="en">domains</span><span class="zh">个领域</span></span></div>
-    <div><b data-to="8">8</b><span><span class="en">VLMs with AgenTAP</span><span class="zh">个用上 AgenTAP 的 VLM</span></span></div>
+    <div><b data-to="8">8</b><span><span class="en">VLMs with AgenTAP</span><span class="zh">个接入 AgenTAP 的 VLM</span></span></div>
     <div><b data-to="5">5</b><span><span class="en">specialist models</span><span class="zh">个专用模型</span></span></div>
   </div>
 
-  <h3 class="find"><span class="lab"><span class="en">leaderboard</span><span class="zh">排行榜</span></span><span class="en">On the same input, GPT-6 Astra with AgenTAP is ahead of every specialist model.</span><span class="zh">输入相同时，用上 AgenTAP 的 GPT-6 Astra 排在所有专用模型前面。</span></h3>
+  <h3 class="find"><span class="lab"><span class="en">leaderboard</span><span class="zh">排行榜</span></span><span class="en">On the same input, GPT-6 Astra with AgenTAP is ahead of every specialist model.</span><span class="zh">相同输入下，接入 AgenTAP 的 GPT-6 Astra 领先所有专用模型。</span></h3>
   <figure class="wide">
     <div id="lb" role="img" aria-label="Leaderboard on TrackingBench for two images and for the full video, by APD, AJ and OA"></div>
-    <figcaption class="en">All 2,000 queries. APD is the share of visible points within 1, 2, 4, 8 and 16 pixels of the truth, averaged over the five distances, as in TAP-Vid<sup class="cite"><a href="#ref-6">6</a></sup>. OA is how often a model is right about whether the point is visible. AJ counts both. With two images, AgenTAP can see suggestions from RoMa v2 and AllTracker. With the full video, it can see suggestions from AllTracker at high resolution and the frames in between.</figcaption>
-    <figcaption class="zh">全部 2,000 个查询。APD 是可见点落在真实位置 1、2、4、8、16 像素以内的比例在五个距离上的平均，与 TAP-Vid<sup class="cite"><a href="#ref-6">6</a></sup> 相同。OA 是模型判断点是否可见的正确率。AJ 把两者合在一起。两张图时，AgenTAP 可以参考 RoMa v2 和 AllTracker 的建议。整段视频时，它可以参考高分辨率 AllTracker 的建议和中间的帧。</figcaption>
+    <figcaption class="en">All 2,000 queries. APD is the share of visible points within 1, 2, 4, 8 and 16 pixels of the ground truth, averaged over the five thresholds, as in TAP-Vid<sup class="cite"><a href="#ref-6">6</a></sup>. OA is the accuracy of the visibility prediction. AJ accounts for both. With two images, AgenTAP can consult suggestions from RoMa v2 and AllTracker. With the full video, it can consult high-resolution AllTracker and the intermediate frames.</figcaption>
+    <figcaption class="zh">全部 2,000 个 query。APD 是可见点落在 ground truth 1、2、4、8、16 像素以内的比例在五个阈值上的平均，定义与 TAP-Vid<sup class="cite"><a href="#ref-6">6</a></sup> 一致。OA 是 visibility 判断的准确率。AJ 同时考虑两者。两张图时，AgenTAP 可以参考 RoMa v2 和 AllTracker 的建议。整段视频时，可以参考高分辨率 AllTracker 和中间帧。</figcaption>
   </figure>
 
-  <h3 class="find"><span class="lab"><span class="en">every backbone</span><span class="zh">每个模型</span></span><span class="en">Every VLM gets better, and the weaker ones gain the most.</span><span class="zh">每个 VLM 都变好了，弱的模型提升最多。</span></h3>
+  <h3 class="find"><span class="lab"><span class="en">every backbone</span><span class="zh">每个模型</span></span><span class="en">Every VLM improves, and the weaker ones gain the most.</span><span class="zh">每个 VLM 都有提升，越弱的模型提升越多。</span></h3>
   <figure class="wide">
     <div class="rank" id="rank" role="img" aria-label="APD of eight VLMs on TrackingBench with two images, direct prediction and AgenTAP, against the best two-image specialist model (57.3) and the best full-video tracker (67.9)"></div>
-    <figcaption class="en">APD with two input images, answering directly in one call and with AgenTAP. Seven of the eight end up ahead of the best specialist that sees the same two images. The gap between GPT-6 Astra and Inkling 2 Small shrinks from 26.0 to 7.3 APD.</figcaption>
-    <figcaption class="zh">两张输入图上的 APD，分别是一次调用直接回答和使用 AgenTAP 的结果。八个里有七个超过了看同样两张图的最好的专用模型。GPT-6 Astra 和 Inkling 2 Small 之间的差距从 26.0 APD 缩小到 7.3 APD。</figcaption>
+    <figcaption class="en">APD with two input images, for direct prediction in one call and with AgenTAP. Seven of the eight models end up ahead of the best specialist on the same two images. The gap between GPT-6 Astra and Inkling 2 Small shrinks from 26.0 to 7.3 APD.</figcaption>
+    <figcaption class="zh">两张输入图下的 APD，分别为一次调用直接预测和使用 AgenTAP 的结果。八个模型中有七个超过了在同样两张图上最好的专用模型。GPT-6 Astra 和 Inkling 2 Small 的差距从 26.0 APD 缩小到 7.3 APD。</figcaption>
   </figure>
 
-  <h3 class="find"><span class="lab"><span class="en">ablation</span><span class="zh">拆开看</span></span><span class="en">Tools the model picks for itself do most of the work.</span><span class="zh">让模型自己选工具，贡献最大。</span></h3>
+  <h3 class="find"><span class="lab"><span class="en">ablation</span><span class="zh">拆开看</span></span><span class="en">Tools the model picks for itself do most of the work.</span><span class="zh">大部分提升来自模型自己选择使用的工具。</span></h3>
   <figure>
     <div id="ladder" role="img" aria-label="What each part of AgenTAP adds for GPT-6 Astra and Inkling 2 Small"></div>
-    <figcaption class="en">Fixed zoom-ins show the model preset close-ups around its first answer, and barely help. Picking the better of the two specialists’ suggestions for every point would reach 59.7 APD with two images. GPT-6 Astra passes that with tools alone. Suggestions help the weaker model more.</figcaption>
-    <figcaption class="zh">固定放大是在模型第一次回答的位置周围给它几张预设的特写，几乎没有帮助。两张图时，如果每个点都挑两个专用模型里更准的那个建议，能到 59.7 APD。GPT-6 Astra 只靠工具就超过了它。专用模型的建议对较弱的模型帮助更大。</figcaption>
+    <figcaption class="en">Fixed zoom-ins give the model preset close-ups around its first answer and barely help. With two images, choosing the better of the two specialists' suggestions for every point would reach 59.7 APD. GPT-6 Astra exceeds that with tools alone. Specialist suggestions help the weaker model more.</figcaption>
+    <figcaption class="zh">Fixed zoom-in 是在模型第一次回答的位置周围给它几张预设特写，几乎没有帮助。两张图时，如果每个点都挑两个专用模型中更准的那个建议，可以达到 59.7 APD。GPT-6 Astra 只用工具就超过了这个数。专用模型的建议对较弱的模型帮助更大。</figcaption>
   </figure>
 
   <h3 class="find"><span class="lab"><span class="en">frame gap</span><span class="zh">帧间隔</span></span><span class="en">The further apart the two frames, the bigger the lead.</span><span class="zh">两帧隔得越远，领先越多。</span></h3>
   <figure>
     <div id="gap" role="img" aria-label="APD by frame gap for AgenTAP with full video and two images, AllTracker at high resolution, and direct prediction"></div>
-    <figcaption class="en">APD on visible targets, by the number of frames between the two images (552, 527, 378 and 122 queries). GPT-6 Astra everywhere except the tracker.</figcaption>
-    <figcaption class="zh">可见目标上的 APD，按两张图之间相隔的帧数分组（分别有 552、527、378、122 个查询）。除追踪器外都使用 GPT-6 Astra。</figcaption>
+    <figcaption class="en">APD on visible targets, grouped by the number of frames between the two images (552, 527, 378 and 122 queries). All rows except the tracker use GPT-6 Astra.</figcaption>
+    <figcaption class="zh">可见目标上的 APD，按两张图之间相隔的帧数分组（分别为 552、527、378、122 个 query）。除 tracker 外均使用 GPT-6 Astra。</figcaption>
   </figure>
 
-  <h3 class="find"><span class="lab"><span class="en">reappearance</span><span class="zh">重新出现</span></span><span class="en">When a point comes back, trackers often say it is gone.</span><span class="zh">点重新出现时，追踪器常常说它不见了。</span></h3>
+  <h3 class="find"><span class="lab"><span class="en">reappearance</span><span class="zh">重新出现</span></span><span class="en">When a point comes back, trackers often report it as gone.</span><span class="zh">点重新出现时，tracker 经常判断它已经不在了。</span></h3>
   <figure>
     <div class="tally count">
       <div><span class="who">AllTracker, HR</span><span class="n"><b data-to="124">124</b><i>/ 456</i></span></div>
       <div class="agent"><span class="who">AgenTAP</span><span class="n"><b data-to="38">38</b><i>/ 456</i></span></div>
-      <span class="sub"><span class="en">reappearing points called invisible, with the full video</span><span class="zh">重新出现却被判成不可见的点（整段视频）</span></span>
+      <span class="sub"><span class="en">reappearing points predicted as invisible (full video)</span><span class="zh">重新出现却被预测为 invisible 的点（整段视频）</span></span>
     </div>
-    <figcaption class="en">456 of the visible targets were hidden at some point between the two frames. On them, AgenTAP with GPT-6 Astra reaches 67.4 APD and the tracker 57.5.</figcaption>
-    <figcaption class="zh">可见目标里有 456 个在两帧之间被遮挡过。在这些点上，使用 GPT-6 Astra 的 AgenTAP 达到 67.4 APD，追踪器是 57.5。</figcaption>
+    <figcaption class="en">456 of the visible targets were occluded at some point between the two frames. On these, AgenTAP with GPT-6 Astra reaches 67.4 APD, and the tracker 57.5.</figcaption>
+    <figcaption class="zh">可见目标中有 456 个在两帧之间某个时刻被遮挡过。在这些点上，使用 GPT-6 Astra 的 AgenTAP 达到 67.4 APD，tracker 为 57.5。</figcaption>
   </figure>
 
-  <h3 class="find"><span class="lab"><span class="en">against people</span><span class="zh">和人比</span></span><span class="en">On points that come back, AgenTAP is close to how well human annotators agree.</span><span class="zh">在重新出现的点上，AgenTAP 接近人工标注员之间的一致程度。</span></h3>
+  <h3 class="find"><span class="lab"><span class="en">against people</span><span class="zh">和人比</span></span><span class="en">On returning points, AgenTAP comes close to the agreement between human annotators.</span><span class="zh">在重新出现的点上，AgenTAP 接近两名人工标注员之间的一致程度。</span></h3>
   <figure>
     <div id="audit" role="img" aria-label="Reappearing points labelled by two human annotators: agreement between the annotators, AgenTAP and specialist models"></div>
-    <figcaption class="en">Reappearing points in long recordings from head-mounted cameras, labelled by two human annotators who saw no model output (582 point and frame pairs from 49 events). The top bar scores one annotator against the other.</figcaption>
-    <figcaption class="zh">长时间头戴相机录像里重新出现的点，由两名人工标注员在看不到任何模型输出的情况下标注（49 个事件，582 个点和帧的组合）。最上面一条是用一名标注员的标注去评另一名。</figcaption>
+    <figcaption class="en">Reappearing points in long head-mounted camera recordings, labelled independently by two annotators who saw no model output (582 point–frame pairs from 49 events). The top bar scores one annotator against the other.</figcaption>
+    <figcaption class="zh">长时间头戴相机录像中重新出现的点，由两名看不到任何模型输出的标注员分别标注（49 个事件，582 个点–帧对）。最上面一条是用一名标注员的结果去评估另一名。</figcaption>
   </figure>
 
   <h3 class="find"><span class="lab"><span class="en">checking</span><span class="zh">检查</span></span><span class="en">Checking fixes far more answers than it breaks.</span><span class="zh">检查改对的答案，远多于改错的。</span></h3>
   <figure>
     <div id="verify" role="img" aria-label="Answers fixed and broken between the first guess and the final answer at 1, 2, 4, 8 and 16 pixels"></div>
-    <figcaption class="en">Queries that go from wrong to right, and from right to wrong, between the model’s first guess and its final answer, at each distance. GPT-6 Astra, 2,000 queries.</figcaption>
-    <figcaption class="zh">从模型的第一次猜测到最终答案，在每个距离阈值下由错变对和由对变错的查询数。GPT-6 Astra，2,000 个查询。</figcaption>
+    <figcaption class="en">Queries that change from wrong to right, and from right to wrong, between the model's first guess and its final answer, at each distance threshold. GPT-6 Astra, 2,000 queries.</figcaption>
+    <figcaption class="zh">在每个距离阈值下，从模型的初始猜测到最终答案，由错变对和由对变错的 query 数量。GPT-6 Astra，2,000 个 query。</figcaption>
   </figure>
 
-  <h3 class="find"><span class="lab"><span class="en">domains</span><span class="zh">各个领域</span></span><span class="en">The lead holds in every kind of video.</span><span class="zh">在每一类视频上都领先。</span></h3>
+  <h3 class="find"><span class="lab"><span class="en">domains</span><span class="zh">各个领域</span></span><span class="en">The lead holds across all six domains.</span><span class="zh">六个领域里都保持领先。</span></h3>
   <figure class="wide">
     <div class="rank" id="domains" role="img" aria-label="APD with the full video in six domains: the best tracker in each domain against AgenTAP with GPT-6 Astra"></div>
-    <figcaption class="en">APD with the full video. In each domain, the best of the five trackers against AgenTAP with GPT-6 Astra. The number of queries is in parentheses.</figcaption>
-    <figcaption class="zh">使用整段视频时的 APD。每个领域里，五个追踪器中最好的一个，对比使用 GPT-6 Astra 的 AgenTAP。括号里是查询数。</figcaption>
+    <figcaption class="en">APD with the full video. In each domain, the best of five trackers is compared with AgenTAP using GPT-6 Astra. Query counts are in parentheses.</figcaption>
+    <figcaption class="zh">使用整段视频时的 APD。每个领域里，五个 tracker 中最好的一个，对比使用 GPT-6 Astra 的 AgenTAP。括号内为 query 数量。</figcaption>
   </figure>
 
-  <h3 class="find"><span class="lab"><span class="en">new videos</span><span class="zh">新视频</span></span><span class="en">Models rank the same way on new videos we labelled ourselves.</span><span class="zh">在我们自己标注的新视频上，模型的排名不变。</span></h3>
-  <p class="en">Public videos may have been seen in training. So we labelled 1,814 more queries on 15 new videos.</p>
-  <p class="zh">公开视频可能出现在训练数据里。所以我们又在 15 段新视频上标注了 1,814 个查询。</p>
+  <h3 class="find"><span class="lab"><span class="en">new videos</span><span class="zh">新视频</span></span><span class="en">Models rank the same way on new videos we labelled ourselves.</span><span class="zh">在我们自己标注的新视频上，模型排序不变。</span></h3>
+  <p class="en">Public videos may have appeared in training data, so we labelled 1,814 additional queries on 15 new videos.</p>
+  <p class="zh">公开视频可能出现在训练数据里，所以我们又在 15 段新视频上标注了 1,814 个 query。</p>
   <figure>
     <div id="heldout" role="img" aria-label="Direct prediction by eleven VLMs: APD on TrackingBench against APD on held-out videos"></div>
     <figcaption class="en">Direct prediction by eleven VLMs. Each dot is one model. Nine of the eleven score lower on TrackingBench than on the new videos.</figcaption>
-    <figcaption class="zh">十一个 VLM 的直接回答。每个点是一个模型。十一个里有九个在 TrackingBench 上的得分比在新视频上低。</figcaption>
+    <figcaption class="zh">十一个 VLM 的直接预测结果，每个点代表一个模型。十一个中有九个在 TrackingBench 上的得分低于新视频。</figcaption>
   </figure>
 
   <p class="bet en"><span class="tag">from the paper</span>VLM reasoning has advanced from objects to <span class="mark">individual pixels.</span></p>
   <p class="bet zh"><span class="tag">论文里的一句话</span>VLM 的推理，已经从物体推进到了<span class="mark">单个像素。</span></p>
-  <p class="en">It still makes mistakes. When two parts look alike, like the two halves of a broken eggshell, the agent can pick the wrong one, because zooming in shows nothing that tells them apart.</p>
-  <p class="zh">它仍然会出错。当两个部分长得很像，比如碎蛋壳的两半，智能体可能选错，因为放大之后也看不出任何能区分它们的东西。</p>
+  <p class="en">It still makes mistakes. When two parts look alike, such as the two halves of a broken eggshell, the agent can pick the wrong one, because zooming in reveals nothing that tells them apart.</p>
+  <p class="zh">它仍然会出错。两个部分长得很像时，比如碎蛋壳的两半，agent 可能选错，因为放大后也找不到能区分它们的线索。</p>
 
   <h2 id="remarks"><span class="num">06</span><span class="en">Final Remarks</span><span class="zh">最后</span></h2>
-  <p class="en">We started with a question that sounds almost too simple: where did this point go? Semantics finds the right area but not the exact pixel. Geometry can find the exact pixel, but only if it knows which surface to trust. Guessing, looking closer and checking connects the two. With the right tools, a VLM now does this well enough to beat the specialist models we tested.</p>
-  <p class="zh">我们从一个听上去简单得过分的问题出发：这个点去哪了？语义能找到正确的区域，但找不到精确的像素。几何能找到精确的像素，但前提是知道该信哪个表面。猜测、凑近看、再检查，把两者连了起来。有了合适的工具，VLM 现在已经能做得比我们测试的专用模型更好。</p>
-  <p class="en">What excites us most is finding a point again after it comes back into view. We used AgenTAP this way to build EgoTAP-4D, a dataset of 3D point tracks over 297.2 hours of video from head-mounted cameras. Adding it to the training data of a 3D point tracker improves that tracker on average. Long trajectories like these could also help robots learn from people.</p>
-  <p class="zh">最让我们兴奋的，是点重新回到画面后还能再找回来。我们用 AgenTAP 这样做，构建了 EgoTAP-4D，一个基于 297.2 小时头戴相机视频的 3D 点轨迹数据集。把它加进一个 3D 点追踪器的训练数据，这个追踪器的平均表现会变好。这样的长轨迹也可能帮助机器人向人学习。</p>
-  <p class="en">It is not cheap yet. Each query uses 141K to 184K input tokens. Sharing one session across 16 points cuts that by 56 to 70% with similar accuracy. The next steps are to share more work across points and frames, and later to distill it into smaller models that run as fast as a tracker.</p>
-  <p class="zh">它现在还不便宜。每个查询要用 14.1 万到 18.4 万个输入 token。让 16 个点共享一个会话，可以省下 56% 到 70%，精度相近。接下来要做的，是在点和帧之间共享更多的工作，之后再蒸馏到能跑得和追踪器一样快的小模型里。</p>
-  <p class="en">If this view is right, future progress in correspondence will come from better reasoning as much as from better features.</p>
-  <p class="zh">如果这个看法是对的，点对应今后的进步，会既来自更好的特征，也来自更好的推理。</p>
+  <p class="en">We started from a question that sounds almost too simple: where did this point go? Specialist models are trained for it and find the exact pixel while the cues last, but they cannot work out what happened once the cues break. A VLM understands what happened but cannot place the point precisely at a glance. Guessing, looking closer and checking is what connects the two. Given the right tools, a VLM now does this well enough to beat the specialist models we tested.</p>
+  <p class="zh">我们从一个听起来简单得有点过分的问题出发：这个点去哪了？专用模型为它专门训练过，线索连续时能定到精确的像素。可线索一断，它们就没法推断中间发生了什么。VLM 能理解发生了什么，却没法一眼定准像素。猜测、放大细看、再检查，把两者连接起来。有了合适的工具，VLM 已经能做得比我们测试的专用模型更好。</p>
+  <p class="en">The part we find most promising is recovering a point after it comes back into view. We used AgenTAP this way to build EgoTAP-4D, a dataset of 3D point tracks over 297.2 hours of head-mounted camera video. Adding it to the training data of a 3D point tracker improves the tracker on average. Long trajectories like these could also help robots learn from people.</p>
+  <p class="zh">我们觉得最有前景的，是点重新回到画面后还能被找回来。我们用 AgenTAP 做了这件事，构建了 EgoTAP-4D：一个覆盖 297.2 小时头戴相机视频的 3D point track 数据集。把它加进一个 3D point tracker 的训练数据，tracker 的平均表现会提升。这样的长轨迹也有望帮助机器人向人学习。</p>
+  <p class="en">It is not cheap yet. Each query uses 141K to 184K input tokens. Sharing one session across 16 points cuts that by 56 to 70% at similar accuracy. Next, we want to share more of the work across points and frames, and eventually distill the agent into smaller models that run as fast as a tracker.</p>
+  <p class="zh">目前成本还不低。每个 query 需要 14.1 万到 18.4 万个输入 token。让 16 个点共享一个 session，可以减少 56% 到 70%，精度基本不变。接下来，我们希望在点和帧之间共享更多计算，之后再把 agent distill 到能和 tracker 一样快的小模型里。</p>
+  <p class="en">If this view is right, progress in correspondence will come from better reasoning as much as from better features.</p>
+  <p class="zh">如果这个判断是对的，point correspondence 接下来的进展，会同样来自更好的推理，而不只是更好的特征。</p>
 
   <p class="disclaimer en"><span class="tag">a note</span>This post is our personal view of the problem, formed while working on AgenTAP. We used an LLM to help edit the text.</p>
   <p class="disclaimer zh"><span class="tag">说明</span>这篇文章是我们在做 AgenTAP 的过程中形成的个人看法。文字由 LLM 协助编辑。</p>
 
   <h2 id="references"><span class="en">References</span><span class="zh">参考文献</span></h2>
   <ol class="refs">
-    <li id="ref-1">Yifan Li et al. Evaluating Object Hallucination in Large Vision-Language Models. <em>EMNLP</em>, 2023.</li>
-    <li id="ref-2">David G. Lowe. Distinctive Image Features from Scale-Invariant Keypoints. <em>IJCV</em>, 2004.</li>
-    <li id="ref-3">Johan Edstedt et al. RoMa v2: Harder Better Faster Denser Feature Matching. <em>ECCV</em>, 2026.</li>
-    <li id="ref-4">Adam W. Harley et al. AllTracker: Efficient Dense Point Tracking at High Resolution. <em>ICCV</em>, 2025.</li>
-    <li id="ref-5">Nikita Karaev et al. CoTracker3: Simpler and Better Point Tracking by Pseudo-Labelling Real Videos. <em>ICCV</em>, 2025.</li>
+    <li id="ref-1">David G. Lowe. Distinctive Image Features from Scale-Invariant Keypoints. <em>IJCV</em>, 2004.</li>
+    <li id="ref-2">Johan Edstedt et al. RoMa v2: Harder Better Faster Denser Feature Matching. <em>ECCV</em>, 2026.</li>
+    <li id="ref-3">Adam W. Harley et al. AllTracker: Efficient Dense Point Tracking at High Resolution. <em>ICCV</em>, 2025.</li>
+    <li id="ref-4">Nikita Karaev et al. CoTracker3: Simpler and Better Point Tracking by Pseudo-Labelling Real Videos. <em>ICCV</em>, 2025.</li>
+    <li id="ref-5">Yifan Li et al. Evaluating Object Hallucination in Large Vision-Language Models. <em>EMNLP</em>, 2023.</li>
     <li id="ref-6">Carl Doersch et al. TAP-Vid: A Benchmark for Tracking Any Point in a Video. <em>NeurIPS Datasets and Benchmarks</em>, 2022.</li>
   </ol>
 
@@ -775,10 +785,10 @@ const mbM = $("#mbMg"), mbL = $("#mbLg"), lensClipC = $("#lensClipC");
 const STR = {
   en: { cap: ["Mark a chip on the rim.", "Now hide the mug.", "While it is hidden, someone turns it."],
         q: ["Where", "is", "that", "<span class='hl'>point</span>", "now?"],
-        sem: "semantics: somewhere near the rim", geo: "geometry: lost it", rea: "reasoning: find a landmark, look closer, fix",
+        sem: "VLM: somewhere near the rim", geo: "tracker: lost it", rea: "reasoning: find a landmark, look closer, fix",
         title: ["Correspondence", "Needs", "<span class='acc'>Reasoning</span>"] },
   zh: { cap: ["在杯口的小缺口上，标一个点。", "然后，把杯子挡住。", "挡住的时候，有人把它转了一下。"],
-        sem: "语义：大概在杯口附近", geo: "几何：跟丢了", rea: "推理：找参照物，凑近看，再修正" }
+        sem: "VLM：大概在杯口附近", geo: "tracker：跟丢了", rea: "推理：找 landmark，放大看，再修正" }
 };
 const cap = $("#cap"), q = $("#q"), title = $("#title"), h1 = title.querySelector("h1"),
   kickerEl = title.querySelector(".kicker"), sub = title.querySelector(".sub"), by = title.querySelector(".by"),
@@ -1134,8 +1144,8 @@ function miniScene(sel, END, build) {
 const SC = {
   en: { cap: ["A tracker follows a point by watching it move.", "Hide the mug and leave it alone.", "Now hide it and move it."],
         trk: "tracker", a: "still right", b: "lost: it still points here", c: "the chip is here" },
-  zh: { cap: ["追踪器靠盯着点的运动来跟住它。", "把杯子挡住，不去动它。", "这次挡住之后，把它挪一下。"],
-        trk: "追踪器", a: "还是对的", b: "跟丢了：它还指着这里", c: "缺口其实在这里" }
+  zh: { cap: ["tracker 靠盯着点的运动来跟住它。", "把杯子挡住，不去动它。", "这次挡住之后，把它挪一下。"],
+        trk: "tracker", a: "还是对的", b: "跟丢了：它还指着这里", c: "缺口其实在这里" }
 };
 miniScene("#scene02", 12.4, (svg, stage) => {
   const K = 0.7, OX = 430, OY = 250, XA = -250, XB = 40, XC = 205, LAPX = 110, OFF = 980;
@@ -1229,7 +1239,7 @@ const noteMap = stage => { const o = {}; stage.querySelectorAll(".snote").forEac
 const placeNote = (el, x, y) => { el.style.left = (x / 900 * 100) + "%"; el.style.top = (y / 440 * 100) + "%"; };
 const POSE = th => ({ x: 0, y: 0, th, rot: 0, sx: 1, sy: 1 });
 
-// ---- 01: semantics gives an area
+// ---- scene01: a VLM gives an area
 const S1 = {
   en: { cap: ["Ask a VLM where the chip is.", "That describes an area.", "Asked for a point, it lands a few pixels off."],
         says: "VLM: “on the rim, near the star”", n1: "the chip is this small notch", n2: "a few pixels off" },
@@ -1280,7 +1290,7 @@ miniScene("#scene01", 10.2, (svg, stage) => {
 // ---- 03: guess, look closer, compare, fix
 const S3 = {
   en: { cap: ["Find a landmark in both frames.", "Guess from it.", "Look closer and compare.", "Fix the guess, then check again."], la: "first frame", lb: "now" },
-  zh: { cap: ["在两帧里找到同一个参照物。", "从它出发，猜一个位置。", "凑近看，两边比一比。", "修正猜测，再检查一遍。"], la: "第一帧", lb: "现在" }
+  zh: { cap: ["在两帧里找到同一个 landmark。", "从它出发，猜一个位置。", "凑近看，两边比一比。", "修正猜测，再检查一遍。"], la: "第一帧", lb: "现在" }
 };
 miniScene("#scene03", 12.4, (svg, stage) => {
   const K = 0.5, OY = 306, AX = 150, BX = 750, LA = [315, 122], LB = [585, 122], LR = 102, Z = 3.5;
@@ -1434,8 +1444,8 @@ const CT = {
         plus: "+ AgenTAP", dsm: "direct", fixed: "fixed", broken: "broken", best: "Best tracker" },
   zh: { direct: "直接回答（一次调用）", agent: "AgenTAP", spec: "专用模型", human: "人工标注员", zoom: "固定放大",
         y: "找到的可见点（%）", x: "与真实位置的距离（像素）", within: t => `${t} 像素以内`, d: "直接",
-        refs: ["两张图下最好的专用模型", "整段视频下最好的追踪器"], two: "两张图", video: "整段视频",
-        plus: "+ AgenTAP", dsm: "直接回答", fixed: "改对", broken: "改错", best: "最好的追踪器" }
+        refs: ["两张图下最好的专用模型", "整段视频下最好的 tracker"], two: "两张图", video: "整段视频",
+        plus: "+ AgenTAP", dsm: "直接回答", fixed: "改对", broken: "改错", best: "最好的 tracker" }
 };
 const hEl = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
 const charts = [];
@@ -1542,8 +1552,8 @@ mount("#rank", c => dumbbell(c, { lo: 20, hi: 80, fromCls: "direct", fromName: {
   fromShort: { en: "Direct", zh: "直接" }, refs: [[57.3, { en: CT.en.refs[0], zh: CT.zh.refs[0] }], [67.9, { en: CT.en.refs[1], zh: CT.zh.refs[1] }]],
   rows: [["Claude Fable 5.2", 52.7, 71.7], ["GPT-6 Astra", 59.4, 71.4], ["GPT-6.1 Sol", 56.8, 70.8], ["Muse Wonder Full", 42.7, 69.2], ["Claude Opus 5.5", 49.8, 68.2],
          ["Inkling 2 Small", 33.4, 64.1], ["Qwen3.8-27B", 26.0, 57.5], ["Gemma-4-31B-it", 28.5, 50.8]].map(([name, from, to]) => ({ name, from, to })) }), 0.35);
-mount("#domains", c => dumbbell(c, { lo: 50, hi: 80, fromCls: "spec", fromName: { en: "Best full-video tracker in the domain", zh: "该领域最好的整段视频追踪器" },
-  toName: { en: "AgenTAP, GPT-6 Astra", zh: "AgenTAP，GPT-6 Astra" }, fromShort: { en: "tracker", zh: "追踪器" },
+mount("#domains", c => dumbbell(c, { lo: 50, hi: 80, fromCls: "spec", fromName: { en: "Best full-video tracker in the domain", zh: "该领域最好的整段视频 tracker" },
+  toName: { en: "AgenTAP, GPT-6 Astra", zh: "AgenTAP，GPT-6 Astra" }, fromShort: { en: "tracker", zh: "tracker" },
   rows: [[{ en: "Everyday activities", zh: "日常活动" }, 759, "AllTracker HR", 67.3, 73.3], [{ en: "Robotic manipulation", zh: "机器人操作" }, 302, "AllTracker", 74.2, 78.7],
          [{ en: "Sports and performances", zh: "体育和表演" }, 381, "AllTracker HR", 69.5, 74.2], [{ en: "Driving and street scenes", zh: "驾驶和街景" }, 300, "CoTracker3", 73.5, 76.8],
          [{ en: "Animals and nature", zh: "动物和自然" }, 208, "AllTracker HR", 58.9, 66.6], [{ en: "Biomedical scenes", zh: "生物医学" }, 50, "AllTracker HR", 61.4, 68.6]]
