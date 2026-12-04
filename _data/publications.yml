@@ -1,8 +1,7 @@
 main:
   - title: "Tracking Any Point with Agentic Visual Reasoning"
     authors: "Xuweiyi Chen*‡, Jin Yao*, Linzhan Mou*, Lei Gong*, Di Liu, Cheng Zhang, Ziqiao Ma, Sihan Xu, Adam W. Harley, Shengyi Qian†, Zezhou Cheng†"
-    pdf_soon: true
-    # Released 2026-12-03 (owner): every link but the paper, which waits for arXiv.
+    pdf: https://arxiv.org/abs/2611.34943
     buttons:
       - {name: Project Page, url: "https://agentap.cs.virginia.edu/"}
       - {name: Code, url: "https://github.com/UVA-Computer-Vision-Lab/agentap"}
