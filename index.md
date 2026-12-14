@@ -8,13 +8,22 @@ I am a 3rd year Ph.D. student at the University of Virginia advised by Prof. [Ze
 
 Before joining UVA, I have completed master of Computer Science and Engineering at the [University of Michigan](https://umich.edu/). I was a member of [SLED lab](https://sled.eecs.umich.edu/). I obtained my bachelor's degree in [Applied and Computational Mathematics Science](https://acms.washington.edu/) at the [University of Washington](https://www.washington.edu/) where I worked with [Prof. Yunhe feng](https://yunhefeng.me/) on Responsible AI.
 
-## Research Interests
+<h2 id="research-interests">Towards Self-Improving Autonomous Intelligence</h2>
 
-Much of what we know about the physical world is never written down. We learn it by watching things move and seeing what happens when we act. I want to build machines that learn this way, with *language as a guide and the world as a test*.
+What interests me most about self-supervised learning is the part we still do ourselves. We decide what a machine gets to observe, what it should learn from those observations, and how to evaluate what it has learned.
 
-My research focuses on **visual perception and grounded reasoning**: recovering 3D structure and motion from video, and tying language to visual evidence so models can verify what they observe and learn at scale with minimal human labeling. I am now extending this toward **embodied action** on real robots that act alongside people and learn from the consequences, and toward **scientific understanding**, turning learned patterns into explicit, testable physical models.
+My research asks how machines can take responsibility for their own learning. I am particularly interested in the **cumulative nature of intelligence**. Acquiring a new skill can make previously inaccessible experiences possible. Experience, in turn, can teach us which questions are worth asking and how to pursue them.
 
-Ultimately, I want to build machines that *know when to trust a strong belief, when to test a hypothesis through action, and when to revise their understanding when the world surprises them*, helping us discover things we do not yet know.
+Three fundamental questions guide my research.
+
+**Learning from Observation**<br>
+How much can machines learn about the world simply by watching it?
+
+**Learning from Experience**<br>
+How can machines discover the limits of their knowledge and extend them through exploration and experimentation?
+
+**Learning to Learn**<br>
+How can past experience improve a machine’s ability to learn from future experience?
 
 ## Internships
 
