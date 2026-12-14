@@ -8,7 +8,7 @@ I am a 3rd year Ph.D. student at the University of Virginia advised by Prof. [Ze
 
 Before joining UVA, I have completed master of Computer Science and Engineering at the [University of Michigan](https://umich.edu/). I was a member of [SLED lab](https://sled.eecs.umich.edu/). I obtained my bachelor's degree in [Applied and Computational Mathematics Science](https://acms.washington.edu/) at the [University of Washington](https://www.washington.edu/) where I worked with [Prof. Yunhe feng](https://yunhefeng.me/) on Responsible AI.
 
-<h2 id="research-interests">Towards Self-Improving Autonomous Intelligence</h2>
+<h2 id="research-interests">Research Interests</h2>
 
 What interests me most about self-supervised learning is the part we still do ourselves. We decide what a machine gets to observe, what it should learn from those observations, and how to evaluate what it has learned.
 
